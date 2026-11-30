@@ -8,11 +8,11 @@
 ## 2. Publication
 
 - [x] 2.1 Создать `.github/workflows/deploy.yml` с push/main, ручным запуском и публикацией только `public/`; проверить синтаксис YAML, область разрешений и пути артефакта.
-- [ ] 2.2 Отправить первый коммит в `main`, включить Pages с источником GitHub Actions и получить успешный workflow; проверить удалённый SHA и статус jobs.
+- [x] 2.2 Отправить первый коммит в `main`, включить Pages с источником GitHub Actions и получить успешный workflow; проверить удалённый SHA и статус jobs.
 
 ## 3. End-to-end verification
 
-- [ ] 3.1 Проверить HTTP 200 и содержимое публичной страницы, CSS и состав артефакта; сохранить свидетельства в `verification.md` и выполнить `openspec validate bootstrap-github-pages --strict`.
+- [x] 3.1 Проверить HTTP 200 и содержимое публичной страницы, CSS и состав артефакта; сохранить свидетельства в `verification.md` и выполнить `openspec validate bootstrap-github-pages --strict`.
 
 ## Workflow follow-up
 

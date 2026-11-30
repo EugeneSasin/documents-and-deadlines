@@ -51,4 +51,6 @@ $openspecCli = '.\.tools\openspec\openspec.exe'
 4. Проверить результат по сценариям спецификации и запустить строгую проверку OpenSpec.
 5. После завершения архивировать изменение через `openspec-archive-change`. Его документы сохранятся в `openspec/changes/archive/`, а действующие требования — в `openspec/specs/`.
 
-Контекст проекта хранится в `openspec/config.yaml`, проектные skills Codex — в `.agents/skills/`. Первое изменение называется `bootstrap-github-pages`.
+Контекст проекта хранится в `openspec/config.yaml`, проектные skills Codex — в `.agents/skills/`.
+
+Первый завершённый цикл: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md). Рядом сохранены [спецификация изменения](openspec/changes/archive/2026-11-30-bootstrap-github-pages/specs/site-publication/spec.md), [техническое решение](openspec/changes/archive/2026-11-30-bootstrap-github-pages/design.md), [выполненные задачи](openspec/changes/archive/2026-11-30-bootstrap-github-pages/tasks.md) и [результаты проверок](openspec/changes/archive/2026-11-30-bootstrap-github-pages/verification.md). Действующие требования находятся в [openspec/specs/site-publication/spec.md](openspec/specs/site-publication/spec.md).
