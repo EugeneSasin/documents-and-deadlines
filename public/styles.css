@@ -1,0 +1,107 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172233;
+  background: #f5f8fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; }
+
+a:focus-visible {
+  outline: 3px solid #174bd1;
+  outline-offset: 6px;
+}
+
+.site-header, main, footer {
+  width: min(100% - 3rem, 72rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid #d8e0eb;
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.08em;
+  text-decoration: none;
+}
+
+.wordmark span { color: #174bd1; }
+.edition, .eyebrow { font-size: .875rem; font-weight: 600; }
+.edition { color: #526277; }
+
+main { flex: 1; padding-block: clamp(3rem, 9vw, 7rem); }
+.eyebrow { color: #174bd1; margin: 0 0 1.5rem; }
+
+h1 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 6.5vw, 5.5rem);
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+
+.period { color: #174bd1; }
+
+.intro {
+  max-width: 39rem;
+  margin: 1.75rem 0 2rem;
+  color: #526277;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.repository-link {
+  display: inline-block;
+  padding: 1rem 1.375rem;
+  border-radius: .625rem;
+  background: #174bd1;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+
+.repository-link:hover { background: #123da9; }
+
+.note {
+  max-width: 39rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #d8e0eb;
+}
+
+.note h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.note p { margin: 0; color: #526277; font-size: 1rem; line-height: 1.65; }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid #d8e0eb;
+  color: #526277;
+  font-size: .875rem;
+  line-height: 1.5;
+}
