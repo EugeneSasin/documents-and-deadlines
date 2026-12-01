@@ -116,20 +116,47 @@ test('an empty profile has its own empty history', async ({ page }) => {
   await expect(page.getByText('Пока нет сессий')).toBeVisible();
 });
 
+test('a failed IndexedDB write retains the same roll and retry after returning to the tab', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.add;
+    let failed = false;
+    IDBObjectStore.prototype.add = function(this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+      if (this.name === 'sessions' && !failed) {
+        failed = true;
+        throw new DOMException('Simulated full storage', 'QuotaExceededError');
+      }
+      return original.call(this, value, key);
+    };
+  });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Бросить d20' }).click();
+  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить бросок');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await page.clock.fastForward(120_000);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить бросок');
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  await expect(page.getByRole('timer')).toHaveText('10:00');
+  await expect(page.getByRole('region', { name: 'Текущая сессия' })).toContainText('11 + 10 = 21');
+  await page.getByRole('button', { name: 'История' }).click();
+  await expect(page.getByRole('article')).toHaveCount(1);
+});
+
 test('a full browser restart preserves the active session and its original roll', async ({}, testInfo) => {
   const profile = testInfo.outputPath('persistent-profile');
-  let browser = await chromium.launchPersistentContext(profile);
+  let browser = await chromium.launchPersistentContext(profile, { baseURL: testInfo.project.use.baseURL });
   try {
     const first = await browser.newPage();
     await first.addInitScript(() => { Math.random = () => 0.525; });
-    await first.goto('http://127.0.0.1:4173/documents-and-deadlines/');
+    await first.goto('./');
     await expect(first.getByRole('button', { name: 'Бросить d20' })).toBeEnabled();
     await first.getByRole('button', { name: 'Бросить d20' }).click();
     await expect(first.getByRole('timer')).toBeVisible();
     await browser.close();
-    browser = await chromium.launchPersistentContext(profile);
+    browser = await chromium.launchPersistentContext(profile, { baseURL: testInfo.project.use.baseURL });
     const reopened = await browser.newPage();
-    await reopened.goto('http://127.0.0.1:4173/documents-and-deadlines/');
+    await reopened.goto('./');
     await expect(reopened.getByRole('timer')).toBeVisible();
     await expect(reopened.getByRole('region', { name: 'Текущая сессия' })).toContainText('11 + 10 = 21');
     await reopened.getByRole('button', { name: 'История' }).click();

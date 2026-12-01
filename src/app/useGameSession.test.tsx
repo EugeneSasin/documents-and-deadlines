@@ -75,6 +75,19 @@ describe('game session coordination', () => {
     expect(rollD20).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a failed-start retry available when the player returns to the tab', async () => {
+    const { result, repository, rollD20 } = await setup();
+    vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Storage full'));
+    act(() => result.current.roll(taskPairs[0]!));
+    await waitFor(() => expect(result.current.error).toContain('сохранить бросок'));
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(result.current.busy).toBe(false));
+    expect(result.current.error).toEqual(expect.stringContaining('сохранить бросок'));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.state?.active?.check.die).toBe(11));
+    expect(rollD20).toHaveBeenCalledTimes(1);
+  });
+
   it('retains the active timer on failed cancellation and can retry', async () => {
     const { result, repository } = await setup();
     act(() => result.current.roll(taskPairs[0]!));

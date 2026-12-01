@@ -64,7 +64,9 @@ export function useGameSession(dependencies: GameDependencies) {
   useEffect(() => {
     void synchronize();
     const interval = window.setInterval(() => setNow(readTime()), 1_000);
-    const onVisibility = () => { setNow(readTime()); void synchronize(); };
+    // Updating the clock triggers expiry reconciliation below. Do not replace a
+    // failed save/cancel operation with a background operation and lose Retry.
+    const onVisibility = () => { setNow(readTime()); };
     document.addEventListener('visibilitychange', onVisibility);
     return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisibility); };
   }, [readTime, synchronize]);
@@ -104,7 +106,7 @@ export function useGameSession(dependencies: GameDependencies) {
 
   function retry() {
     if (busyRef.current) return;
-    if (operationError?.kind === 'start' && pending.current) persistAttempt();
+    if (pending.current) persistAttempt();
     else if (operationError?.kind === 'cancel' && operationError.id) {
       const id = operationError.id;
       void execute(operationError, () => repository.cancelSession(id, readTime()));
