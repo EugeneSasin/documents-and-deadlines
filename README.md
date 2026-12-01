@@ -1,56 +1,73 @@
 # Documents & Deadlines
 
-Проект создаётся заново. Первый шаг — стартовая страница и автоматическая публикация на GitHub Pages. Стек и функции будущего приложения пока не выбраны.
+Работа или немного прокрастинации без чувства вины? Выберите готовую пару действий и доверьте решение d20.
 
 **Сайт:** https://eugenesasin.github.io/documents-and-deadlines/
 
-**Репозиторий:** https://github.com/EugeneSasin/documents-and-deadlines
+## Первая игровая версия
 
-## Локальный просмотр
+- Человек «Страж кофемашины»: воля 10, внимание 10.
+- «Разобрать входящие письма»: внимание, сложность 20, работа 10 минут / «Посмотреть короткое видео» 3 минуты.
+- «Начать отложенную задачу»: воля, сложность 20, работа 10 минут / «Полистать развлекательную ленту» 5 минут.
+- Строго `d20 + характеристика > сложность` означает работу. Равенство и меньший результат выбирают прокрастинацию. Дополнительных критических правил нет.
+- Таймер запускается автоматически и восстанавливается после перезагрузки. Во время сессии новый бросок недоступен; отменить её можно без штрафа.
+- История хранит исходный бросок и состояния «Идёт», «Завершена», «Отменена».
 
-Из корня проекта (нужен Python 3):
+## Данные и ограничения
+
+Записи хранятся в IndexedDB текущего браузерного профиля. На телефоне и компьютере будут отдельные данные. Очистка данных сайта может удалить историю. **Экспорт/импорт и резервное копирование пока не реализованы** и запланированы отдельным изменением. Аккаунтов, отправки истории на сервер и синхронизации нет.
+
+При закрытой странице таймер определяется по сохранённому сроку и согласуется при следующем открытии. Фоновых уведомлений и открытия приложения без интернета пока нет. Изменение системного времени устройства влияет на остаток.
+
+## Разработка
+
+Нужны Node.js **24.23.0** (версия закреплена в `.node-version`) и npm **11.21.3**. На текущей машине они установлены локально; для этой PowerShell-сессии можно включить их в PATH:
 
 ```powershell
-python -m http.server 8081 --bind 127.0.0.1 --directory public
+$env:Path = "$PWD\.tools\node\node-v24.23.0-win-x64;$env:Path"
 ```
 
-Открыть http://127.0.0.1:8081/. Остановка: `Ctrl+C`.
+На другой машине установите соответствующую версию Node.js с npm из официального дистрибутива.
 
-Сайт находится в `public/`. Сборка и установка зависимостей не нужны.
+```powershell
+npm ci
+npm run dev
+```
+
+Открыть http://127.0.0.1:5173/documents-and-deadlines/. Остановка: `Ctrl+C`.
+
+Проверки:
+
+```powershell
+npm run typecheck
+npm run test:run
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run preview` запускает собранный сайт по адресу http://127.0.0.1:4173/documents-and-deadlines/. Playwright автоматически запускает этот сервер для E2E. В текущей среде агента Chromium установлен в `.tools/browsers/`; для его использования задайте `$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.tools\browsers"`. Обычная установка Playwright на другой машине этого не требует.
+
+Стек: React, TypeScript, Vite, CSS Modules, IndexedDB/Dexie.js. Правила в `src/domain/`, каталог в `src/game/`, хранилище в `src/data/`, интерфейс в `src/app/` и `src/components/`.
 
 ## Публикация
 
-В GitHub: **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+GitHub Pages использует **Settings → Pages → Source → GitHub Actions**. Push в `main` или ручной запуск **Deploy to GitHub Pages** для `main` выполняет установку зависимостей, проверку типов, unit/integration тесты, сборку и браузерные проверки. Только после их успеха публикуется `dist/`. Исходники и локальные инструменты в артефакт не входят.
 
-Push в `main` автоматически запускает `.github/workflows/deploy.yml`. Для ручной публикации: **Actions → Deploy to GitHub Pages → Run workflow**, ветка `main`.
+Pull request также запускает проверки, но не публикует сайт. Относительные пути сборки настроены на `/documents-and-deadlines/`. Разделы игры и истории используют один URL.
 
-На Pages загружается только `public/`, а не весь репозиторий. Относительные ссылки работают в подкаталоге `/documents-and-deadlines/`. Статус публикации виден во вкладке Actions и в environment `github-pages`.
+## OpenSpec
 
-## Разработка через OpenSpec
-
-Используется OpenSpec **2.2.0**. На этой машине CLI установлен локально в игнорируемую папку `.tools/openspec/`; глобальный PATH не изменён. Установка на другой машине: [официальная инструкция](https://openspec.dev/docs/installation). Используйте ту же версию для воспроизводимого процесса.
-
-Команды для текущего Windows-окружения:
+Используется OpenSpec **2.2.0**, на этой машине CLI расположен в игнорируемом `.tools/openspec/`. [Установка на другой машине](https://openspec.dev/docs/installation).
 
 ```powershell
 $env:OPENSPEC_TELEMETRY = '0'
 $openspecCli = '.\.tools\openspec\openspec.exe'
-& $openspecCli --version
 & $openspecCli list
 & $openspecCli list --specs
 & $openspecCli validate --all --strict
 ```
 
-После обычной установки CLI вместо `& $openspecCli` можно использовать `openspec`.
+После обычной установки CLI вместо `& $openspecCli` можно использовать `openspec`. Цикл изменения: предложение (`openspec-propose`) → проверка proposal/specs/design/tasks → реализация (`openspec-apply-change`) → проверки → архивирование (`openspec-archive-change`).
 
-Цикл изменения:
-
-1. Описать желаемое поведение. В Codex выбрать skill `openspec-propose` или написать `$openspec-propose <описание изменения>`.
-2. Проверить `proposal.md` (зачем), `specs/` (требования и сценарии), `design.md` (решение), `tasks.md` (план). При необходимости исправить их до реализации.
-3. Дать команду на реализацию через `openspec-apply-change`.
-4. Проверить результат по сценариям спецификации и запустить строгую проверку OpenSpec.
-5. После завершения архивировать изменение через `openspec-archive-change`. Его документы сохранятся в `openspec/changes/archive/`, а действующие требования — в `openspec/specs/`.
-
-Контекст проекта хранится в `openspec/config.yaml`, проектные skills Codex — в `.agents/skills/`.
-
-Первый завершённый цикл: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md). Рядом сохранены [спецификация изменения](openspec/changes/archive/2026-11-30-bootstrap-github-pages/specs/site-publication/spec.md), [техническое решение](openspec/changes/archive/2026-11-30-bootstrap-github-pages/design.md), [выполненные задачи](openspec/changes/archive/2026-11-30-bootstrap-github-pages/tasks.md) и [результаты проверок](openspec/changes/archive/2026-11-30-bootstrap-github-pages/verification.md). Действующие требования находятся в [openspec/specs/site-publication/spec.md](openspec/specs/site-publication/spec.md).
+Первый завершённый цикл: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md). Текущее игровое изменение — `first-playable-session`; его спецификации и результаты проверки хранятся вместе с изменением в `openspec/changes/` (после завершения — в `archive/`). Общий контекст — `openspec/config.yaml`.
