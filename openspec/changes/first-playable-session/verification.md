@@ -14,7 +14,7 @@
 | --- | --- |
 | Чистая установка `npm ci --offline` из загруженного npm-кеша | Успех |
 | `npm run typecheck` | Успех |
-| `npm run test:run` | 46 тестов, 8 файлов, успех |
+| `npm run test:run` | 47 тестов, 8 файлов, успех |
 | `npm run build` | Успех, Vite 8.4.0, `dist/` |
 | `npm run test:e2e` | 9 сценариев Chromium, успех |
 | actionlint для `.github/workflows/deploy.yml` | Успех |
@@ -30,6 +30,8 @@
 Ошибка воспроизведена падающим регрессионным тестом. Исправление: возвращение во вкладку обновляет часы; согласование истечения выполняет общий effect, не стирающий незавершённую операцию. Повтор приоритетно сохраняет подготовленный бросок. Добавлены unit-регрессия и E2E с реальным отказом IndexedDB (`QuotaExceededError`), возвращением во вкладку и успешным сохранением того же d20 с полной длительностью.
 
 Других Critical/Important/Minor замечаний рецензент не сообщил. Браузеры кроме Chromium и реальная работа скринридеров отдельно не проверялись.
+
+Дополнительная регрессия воспроизвела исчезновение повтора после ошибки броска, появления сессии из другой вкладки и её отмены. Ошибка неподтверждённого броска теперь сохраняет доступный путь восстановления независимо от последней операции: пока попытка не записана, сообщение и повтор доступны. Новый тест прошёл путь RED → GREEN; итоговый unit/integration набор — 47 проверок.
 
 ## Scenario evidence
 
@@ -69,11 +71,11 @@
 | session-history: Failed cancellation | repository/hook tests: активное состояние сохраняется, повтор доступен |
 | session-history: Failed completion | hook-test: ошибка видна и новый бросок заблокирован; ActiveSession.test.tsx: ноль вместо отрицательного остатка |
 | session-history: Failed history read | repository/hook tests: ошибка отличается от пустой истории, база не сбрасывается |
-| site-publication: Visitor opens the project | Локальные App/E2E проверки; публичная проверка — после deploy |
+| site-publication: Visitor opens the project | App/E2E и полный набор 9 сценариев по публичному адресу, успех |
 | site-publication: Project subpath and small viewport | E2E: 320/1280 px, нет горизонтальной прокрутки и ошибок ресурсов |
 | site-publication: Keyboard navigation | E2E: ArrowRight, Tab, Enter, Space и видимый focus outline |
 | site-publication: Return to the application | E2E: reload по основному пути, восстановление данных |
-| site-publication: Published artifact contents | Ожидается проверка скачанного Pages-артефакта после deploy |
+| site-publication: Published artifact contents | Скачан артефакт 15479382748: только index.html и два файла assets; все три публичных файла побайтно совпали с артефактом, HTTP 200 |
 
 Снимки 320/1280 px игры и истории сохранены в игнорируемом `.tools/qa/` и визуально просмотрены; переполнения или обрезанных основных действий не обнаружено.
 
@@ -81,8 +83,11 @@
 
 - Pull request: https://github.com/EugeneSasin/documents-and-deadlines/pull/1
 - Предварительный CI для `df168ec`: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46630493798 — success; upload/deploy Pages в pull request пропущены.
-- CI после исправления: PENDING.
-- Публикация из main и ручной запуск: PENDING.
-- Проверка публичного приложения, ресурсов и артефакта: PENDING.
+- CI после исправления для `607cdf8`: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46631098750 — success; все проверки на Linux прошли, публикация в PR пропущена.
+- Автоматическая публикация `607cdf8` из main: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46631385701 — success; upload/deploy успешны.
+- Ручной запуск для `607cdf8`: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46631655187 — success; upload/deploy успешны.
+- Проверка публичного приложения: `PLAYWRIGHT_BASE_URL=https://eugenesasin.github.io/documents-and-deadlines/`, все 9 сценариев успешны.
+- Проверка ресурсов и артефакта: три файла `index.html`, `assets/index-oaLREjiT.css`, `assets/index-BL5yiym3.js` отвечают HTTP 200 и побайтно совпадают со скачанным Pages-артефактом 15479382748.
+- Публикация окончательного уточнения восстановления ожидается перед закрытием задачи 6.3.
 
-Пункты PENDING не считаются выполненными; задачи 6.1–6.3 будут закрыты после фактического подтверждения.
+Сценарии четырёх спецификаций сопоставлены с проверками: 37 сценариев. Задачи 6.1 и 6.2 подтверждены. Пункты PENDING и задача 6.3 не считаются выполненными до фактической проверки публикации.

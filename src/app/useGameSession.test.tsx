@@ -88,6 +88,22 @@ describe('game session coordination', () => {
     expect(rollD20).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the pending roll recoverable after cancelling a session started by another tab', async () => {
+    const { result, repository, rollD20 } = await setup();
+    vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Storage full'));
+    act(() => result.current.roll(taskPairs[0]!));
+    await waitFor(() => expect(result.current.error).toContain('сохранить бросок'));
+    await act(async () => { await repository.startSession(prepare(10, 'another-tab'), 1_000); });
+    await waitFor(() => expect(result.current.state?.active?.id).toBe('another-tab'));
+    act(() => result.current.cancel());
+    await waitFor(() => expect(result.current.state?.active).toBeNull());
+    await waitFor(() => expect(result.current.busy).toBe(false));
+    expect(result.current.error).toEqual(expect.stringContaining('сохранить бросок'));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.state?.active?.check.die).toBe(11));
+    expect(rollD20).toHaveBeenCalledTimes(1);
+  });
+
   it('retains the active timer on failed cancellation and can retry', async () => {
     const { result, repository } = await setup();
     act(() => result.current.roll(taskPairs[0]!));

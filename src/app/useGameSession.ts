@@ -72,7 +72,10 @@ export function useGameSession(dependencies: GameDependencies) {
   }, [readTime, synchronize]);
 
   const state: SessionState | null = observed?.state ?? null;
-  const error = operationError?.message ?? observed?.error ?? null;
+  const pendingError = pending.current && !busy
+    ? 'Не удалось сохранить бросок. Повторите сохранение: результат кубика останется прежним.'
+    : null;
+  const error = operationError?.message ?? observed?.error ?? pendingError;
   const active = state?.active;
   useEffect(() => {
     if (active && now >= active.endsAt && !busy && !error) void synchronize();
