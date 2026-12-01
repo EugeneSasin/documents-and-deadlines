@@ -70,4 +70,4 @@ $openspecCli = '.\.tools\openspec\openspec.exe'
 
 После обычной установки CLI вместо `& $openspecCli` можно использовать `openspec`. Цикл изменения: предложение (`openspec-propose`) → проверка proposal/specs/design/tasks → реализация (`openspec-apply-change`) → проверки → архивирование (`openspec-archive-change`).
 
-Первый завершённый цикл: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md). Текущее игровое изменение — `first-playable-session`; его спецификации и результаты проверки хранятся вместе с изменением в `openspec/changes/` (после завершения — в `archive/`). Общий контекст — `openspec/config.yaml`.
+Завершённые циклы: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md) и [first-playable-session](openspec/changes/archive/2026-12-01-first-playable-session/proposal.md). [Результаты проверки игровой версии](openspec/changes/archive/2026-12-01-first-playable-session/verification.md) сохранены в архиве. Актуальные требования находятся в `openspec/specs/`, общий контекст — в `openspec/config.yaml`.
