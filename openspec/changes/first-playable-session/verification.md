@@ -75,7 +75,7 @@
 | site-publication: Project subpath and small viewport | E2E: 320/1280 px, нет горизонтальной прокрутки и ошибок ресурсов |
 | site-publication: Keyboard navigation | E2E: ArrowRight, Tab, Enter, Space и видимый focus outline |
 | site-publication: Return to the application | E2E: reload по основному пути, восстановление данных |
-| site-publication: Published artifact contents | Скачан артефакт 15479382748: только index.html и два файла assets; все три публичных файла побайтно совпали с артефактом, HTTP 200 |
+| site-publication: Published artifact contents | Скачаны артефакты 15479382748 и окончательный 15480470372: только index.html и два файла assets; все три публичных файла побайтно совпали с соответствующим артефактом, HTTP 200 |
 
 Снимки 320/1280 px игры и истории сохранены в игнорируемом `.tools/qa/` и визуально просмотрены; переполнения или обрезанных основных действий не обнаружено.
 
@@ -87,7 +87,9 @@
 - Автоматическая публикация `607cdf8` из main: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46631385701 — success; upload/deploy успешны.
 - Ручной запуск для `607cdf8`: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46631655187 — success; upload/deploy успешны.
 - Проверка публичного приложения: `PLAYWRIGHT_BASE_URL=https://eugenesasin.github.io/documents-and-deadlines/`, все 9 сценариев успешны.
-- Проверка ресурсов и артефакта: три файла `index.html`, `assets/index-oaLREjiT.css`, `assets/index-BL5yiym3.js` отвечают HTTP 200 и побайтно совпадают со скачанным Pages-артефактом 15479382748.
-- Публикация окончательного уточнения восстановления ожидается перед закрытием задачи 6.3.
+- Первоначальная проверка ресурсов и артефакта: три файла `index.html`, `assets/index-oaLREjiT.css`, `assets/index-BL5yiym3.js` отвечают HTTP 200 и побайтно совпадают со скачанным Pages-артефактом 15479382748.
+- Окончательный код игры `88e36fe1656fe9b912e5d0af1d4cb16be1dcf57b`: https://github.com/EugeneSasin/documents-and-deadlines/actions/runs/46632209882 — success, включая 47 unit/integration тестов, 9 браузерных сценариев и deploy.
+- Окончательный Pages-артефакт `15480470372` содержит только `index.html`, `assets/index-oaLREjiT.css`, `assets/index-DVAqKP3J.js`. Каждый публичный файл ответил HTTP 200 и побайтно совпал со скачанным артефактом. Исходники, зависимости разработки и инструменты отсутствуют.
+- После окончательной публикации полный набор 9 E2E-сценариев ещё раз успешно выполнен по публичному адресу, включая настоящий перезапуск браузера, IndexedDB, повтор неудавшейся записи, две вкладки, клавиатуру и оба размера окна.
 
-Сценарии четырёх спецификаций сопоставлены с проверками: 37 сценариев. Задачи 6.1 и 6.2 подтверждены. Пункты PENDING и задача 6.3 не считаются выполненными до фактической проверки публикации.
+Сценарии четырёх спецификаций сопоставлены с проверками: 37 сценариев. Все 18 задач выполнены. Изменение готово к пользовательской проверке перед архивированием; основные спецификации будут синхронизированы при завершении цикла OpenSpec.
