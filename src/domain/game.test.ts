@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveCheck } from './game';
-import { character, taskPairs } from '../game/catalog';
+import { character } from '../game/catalog';
+import { legacyTaskPairs as taskPairs } from '../test/fixtures';
 
 const task = taskPairs[0]!;
 

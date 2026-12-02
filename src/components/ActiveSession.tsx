@@ -1,12 +1,13 @@
+import type { Ref } from 'react';
 import { canCancelSession, getRemainingMs, selectedAction, type Session } from '../domain/session';
 import { attributeNames, clockText } from './presentation';
 import styles from '../app/App.module.css';
 
-interface Props { session: Session; now: number; busy: boolean; onCancel(): void }
+interface Props { session: Session; now: number; busy: boolean; onCancel(): void; ref?: Ref<HTMLElement> }
 
-export function ActiveSession({ session, now, busy, onCancel }: Props) {
+export function ActiveSession({ session, now, busy, onCancel, ref }: Props) {
   const { check } = session;
-  return <section className={styles.active} aria-label="Текущая сессия">
+  return <section ref={ref} tabIndex={-1} className={styles.active} aria-label="Текущая сессия">
     <div className={styles.activeTop}><span className={styles.eyebrow}>{check.outcome === 'work' ? 'Работа' : 'Прокрастинация'}</span><span className={styles.resultDie}>d20: {check.die}</span></div>
     <h2>{selectedAction(session)}</h2>
     <p className={styles.muted}>{attributeNames[check.attribute]} {check.attributeValue} · {check.die} + {check.attributeValue} = {check.total} · {check.total} {check.outcome === 'work' ? '>' : '≤'} {check.difficulty}</p>

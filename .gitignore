@@ -1,5 +1,7 @@
 .tools/
 .superpowers/
+.codex-attachments/
+outputs/
 dist/
 .DS_Store
 Thumbs.db

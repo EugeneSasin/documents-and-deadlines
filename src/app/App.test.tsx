@@ -18,16 +18,23 @@ async function setup(die = 11) {
 }
 
 describe('player flow', () => {
-  it('shows the character and both complete pairs before a roll', async () => {
+  it('shows the character and ten selectable pairs with their own difficulties', async () => {
     const { user } = await setup();
     expect(screen.getByRole('heading', { name: 'Страж кофемашины' })).toBeVisible();
     expect(screen.getByText('Человек')).toBeVisible();
     expect(screen.getByText('Воля')).toBeVisible();
     expect(screen.getByText('Внимание')).toBeVisible();
+    expect(screen.getAllByRole('radio')).toHaveLength(10);
+    expect(screen.getByText('10 заданий')).toBeVisible();
+    expect(screen.queryByText('Сложность 20')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Разобрать входящие письма' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Начать отложенную задачу' })).not.toBeInTheDocument();
     expect(screen.getByText('Посмотреть короткое видео')).toBeVisible();
     expect(screen.getByText('Полистать развлекательную ленту')).toBeVisible();
-    await user.click(screen.getByRole('radio', { name: /Начать отложенную задачу/ }));
-    expect(screen.getByRole('radio', { name: /Начать отложенную задачу/ })).toBeChecked();
+    const last = screen.getByRole('radio', { name: 'Подготовить раздел в отчете' });
+    await user.click(last);
+    expect(last).toBeChecked();
+    expect(screen.getAllByText(/Проверка: .*\+ d20 > 22/)).toHaveLength(2);
     expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/EugeneSasin/documents-and-deadlines');
   });
 
@@ -36,12 +43,12 @@ describe('player flow', () => {
     await user.click(screen.getByRole('button', { name: 'Бросить d20' }));
     const active = await screen.findByRole('region', { name: 'Текущая сессия' });
     expect(within(active).getByText(/11 \+ 10 = 21/)).toBeVisible();
-    expect(within(active).getByRole('timer')).toHaveTextContent('10:00');
+    expect(within(active).getByRole('timer')).toHaveTextContent('05:00');
     expect(screen.getByRole('button', { name: 'Бросить d20' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'История' }));
     expect(await screen.findByText('Идёт')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Игра' }));
-    expect(screen.getByRole('timer')).toHaveTextContent('10:00');
+    expect(screen.getByRole('timer')).toHaveTextContent('05:00');
     await user.click(screen.getByRole('button', { name: 'Отменить сессию' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Бросить d20' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'История' }));
@@ -49,12 +56,24 @@ describe('player flow', () => {
   });
 
   it('uses the specific procrastination action on equality', async () => {
-    const { user } = await setup(10);
+    const { user } = await setup(6);
     await user.click(screen.getByRole('button', { name: 'Бросить d20' }));
     const active = await screen.findByRole('region', { name: 'Текущая сессия' });
-    expect(within(active).getByText('Посмотреть короткое видео')).toBeVisible();
+    expect(within(active).getByText('Посмотреть мемы')).toBeVisible();
     expect(within(active).getByRole('timer')).toHaveTextContent('03:00');
-    expect(within(active).getByText(/10 \+ 10 = 20/)).toBeVisible();
+    expect(within(active).getByText(/6 \+ 10 = 16/)).toBeVisible();
+  });
+
+  it.each([
+    ['Ответить на неприятное письмо или сообщение в чате', '15:00'],
+    ['Подготовить раздел в отчете', '25:00'],
+  ])('starts the selected task %s for %s', async (name, duration) => {
+    const { user } = await setup(20);
+    await user.click(screen.getByRole('radio', { name }));
+    await user.click(screen.getByRole('button', { name: 'Бросить d20' }));
+    const active = await screen.findByRole('region', { name: 'Текущая сессия' });
+    expect(within(active).getByRole('timer')).toHaveTextContent(duration);
+    expect(within(active).getByRole('heading', { name })).toBeVisible();
   });
 
   it('offers a clear empty history and a return to the game', async () => {

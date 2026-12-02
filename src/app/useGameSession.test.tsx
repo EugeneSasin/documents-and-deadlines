@@ -71,7 +71,7 @@ describe('game session coordination', () => {
     setTime(500_000);
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.state?.active?.startedAt).toBe(500_000));
-    expect(result.current.state?.active?.endsAt).toBe(1_100_000);
+    expect(result.current.state?.active?.endsAt).toBe(800_000);
     expect(rollD20).toHaveBeenCalledTimes(1);
   });
 
