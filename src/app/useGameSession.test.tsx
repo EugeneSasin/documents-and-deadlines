@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useGameSession } from './useGameSession';
 import { testDependencies } from '../test/dependencies';
-import { taskPairs } from '../game/catalog';
+import { character, taskPairs } from '../game/catalog';
 import { GameDatabase } from '../data/db';
 import { prepare } from '../test/fixtures';
 
@@ -36,7 +36,7 @@ describe('game session coordination', () => {
       await originalStart(prepare(10, 'winner'), now);
       return originalStart(candidate, now);
     });
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.state?.active?.id).toBe('winner'));
     expect(result.current.state?.active?.check.die).toBe(10);
     expect(result.current.state?.history).toHaveLength(1);
@@ -54,10 +54,10 @@ describe('game session coordination', () => {
 
   it('accepts one roll for a double click and blocks further rolls while active', async () => {
     const { result, repository, rollD20 } = await setup();
-    act(() => { result.current.roll(taskPairs[0]!); result.current.roll(taskPairs[0]!); });
+    act(() => { result.current.roll(taskPairs[0]!, character); result.current.roll(taskPairs[0]!, character); });
     await waitFor(() => expect(result.current.state?.active).not.toBeNull());
     expect(result.current.state?.active?.check.total).toBe(21);
-    act(() => result.current.roll(taskPairs[1]!));
+    act(() => result.current.roll(taskPairs[1]!, character));
     expect(rollD20).toHaveBeenCalledTimes(1);
     expect((await repository.readState()).history).toHaveLength(1);
   });
@@ -65,7 +65,7 @@ describe('game session coordination', () => {
   it('retries the same die and ID after a delayed failed save with the full duration', async () => {
     const { result, repository, rollD20, setTime } = await setup();
     vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Storage full'));
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.error).toContain('сохранить'));
     expect((await repository.readState()).history).toHaveLength(0);
     setTime(500_000);
@@ -78,7 +78,7 @@ describe('game session coordination', () => {
   it('keeps a failed-start retry available when the player returns to the tab', async () => {
     const { result, repository, rollD20 } = await setup();
     vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Storage full'));
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.error).toContain('сохранить бросок'));
     act(() => document.dispatchEvent(new Event('visibilitychange')));
     await waitFor(() => expect(result.current.busy).toBe(false));
@@ -91,10 +91,13 @@ describe('game session coordination', () => {
   it('keeps the pending roll recoverable after cancelling a session started by another tab', async () => {
     const { result, repository, rollD20 } = await setup();
     vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Storage full'));
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.error).toContain('сохранить бросок'));
     await act(async () => { await repository.startSession(prepare(10, 'another-tab'), 1_000); });
     await waitFor(() => expect(result.current.state?.active?.id).toBe('another-tab'));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.busy).toBe(false));
+    expect(result.current.error).not.toBeNull();
     act(() => result.current.cancel());
     await waitFor(() => expect(result.current.state?.active).toBeNull());
     await waitFor(() => expect(result.current.busy).toBe(false));
@@ -104,9 +107,30 @@ describe('game session coordination', () => {
     expect(rollD20).toHaveBeenCalledTimes(1);
   });
 
+  it('retains a failed roll through a competing session and reconciles its expiry before retry', async () => {
+    const { result, repository, rollD20, setTime } = await setup();
+    vi.spyOn(repository, 'startSession').mockRejectedValueOnce(new Error('Full'));
+    act(() => result.current.roll(taskPairs[0]!, character));
+    await waitFor(() => expect(result.current.error).toContain('сохранить бросок'));
+    await act(async () => { await repository.startSession(prepare(10, 'winner'), 1_000); });
+    await waitFor(() => expect(result.current.state?.active?.id).toBe('winner'));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.busy).toBe(false));
+    expect(result.current.error).not.toBeNull();
+    setTime(182_000);
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(result.current.state?.active).toBeNull());
+    expect(result.current.blocked).toBe(true);
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.state?.active?.check.die).toBe(11));
+    expect(result.current.state?.active).toMatchObject({ startedAt: 182_000, endsAt: 482_000 });
+    expect(result.current.state?.history).toHaveLength(2);
+    expect(rollD20).toHaveBeenCalledTimes(1);
+  });
+
   it('retains the active timer on failed cancellation and can retry', async () => {
     const { result, repository } = await setup();
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.state?.active?.status).toBe('active'));
     vi.spyOn(repository, 'cancelSession').mockRejectedValueOnce(new Error('Write failed'));
     act(() => result.current.cancel());
@@ -120,7 +144,7 @@ describe('game session coordination', () => {
 
   it('shows completion errors at zero and retries without accepting a new roll', async () => {
     const { result, repository, setTime } = await setup();
-    act(() => result.current.roll(taskPairs[0]!));
+    act(() => result.current.roll(taskPairs[0]!, character));
     await waitFor(() => expect(result.current.state?.active?.status).toBe('active'));
     vi.spyOn(repository, 'reconcileSession').mockRejectedValueOnce(new Error('Write failed'));
     setTime(700_000);

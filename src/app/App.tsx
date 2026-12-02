@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameSession, type GameDependencies } from './useGameSession';
-import { character, taskPairs } from '../game/catalog';
+import { characters, getCharacterPresetId, taskPairs } from '../game/catalog';
 import { CharacterCard } from '../components/CharacterCard';
+import { CharacterPicker } from '../components/CharacterPicker';
 import { TaskPicker } from '../components/TaskPicker';
 import { TaskDetails } from '../components/TaskDetails';
 import { ActiveSession } from '../components/ActiveSession';
@@ -9,11 +10,12 @@ import { HistoryList } from '../components/HistoryList';
 import { statusNames } from '../components/presentation';
 import styles from './App.module.css';
 import { usePageNavigation } from './usePageNavigation';
-import { readSelectedTaskId, rememberSelectedTask } from './selectionPreference';
+import { readSelectedTaskId, rememberSelectedTask, readSelectedCharacterId, rememberSelectedCharacter } from './selectionPreference';
 
 export function App({ dependencies }: { dependencies: GameDependencies }) {
   const { view, navigate } = usePageNavigation();
   const [selectedId, setSelectedId] = useState(readSelectedTaskId);
+  const [selectedCharacterId, setSelectedCharacterId] = useState(readSelectedCharacterId);
   const game = useGameSession(dependencies);
   const selected = taskPairs.find((task) => task.id === selectedId)!;
   const active = game.state?.active;
@@ -24,6 +26,22 @@ export function App({ dependencies }: { dependencies: GameDependencies }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousView = useRef(view);
   const displayedTask = active?.taskSnapshot ?? selected;
+  const selectedCharacter = characters.find((item) => item.id === selectedCharacterId)!;
+  const displayedCharacter = active?.characterSnapshot ?? selectedCharacter;
+  const pageTitles = { game: 'Один бросок. Один следующий шаг.', tasks: 'Выберите задание', characters: 'Выберите персонажа', history: 'История сессий' };
+  const pageIntros = {
+    game: 'Работа или немного прокрастинации? Доверьте решение кубику.',
+    tasks: 'Выберите рабочую задачу. Оба исхода и их длительности известны заранее.',
+    characters: 'Воля помогает взяться за неприятное дело, внимание — выполнить дело, требующее сосредоточенности.',
+    history: 'Ваши решения, броски и время. Каждый исход — часть истории.',
+  };
+
+  function chooseCharacter(id: string) {
+    if (game.blocked) return;
+    setSelectedCharacterId(id);
+    rememberSelectedCharacter(id);
+    navigate('game');
+  }
 
   function chooseTask(id: string) {
     if (game.blocked) return;
@@ -40,6 +58,11 @@ export function App({ dependencies }: { dependencies: GameDependencies }) {
   function requestFeedback(action: () => void) {
     feedbackRequested.current = true;
     action();
+  }
+
+  function retryWithFeedback() {
+    if (game.hasPendingRoll) navigate('game');
+    requestFeedback(game.retry);
   }
 
   useEffect(() => {
@@ -59,12 +82,12 @@ export function App({ dependencies }: { dependencies: GameDependencies }) {
       </nav>
     </header>
     <main className={styles.layout}>
-      <CharacterCard character={character}/>
+      <CharacterCard character={displayedCharacter} disabled={game.blocked} onChoose={view === 'characters' ? undefined : () => navigate('characters')}/>
       <div className={styles.content}>
         <p className={styles.eyebrow}>Documents &amp; Deadlines</p>
-        <h1 ref={headingRef} tabIndex={-1}>{view === 'game' ? 'Один бросок. Один следующий шаг.' : view === 'tasks' ? 'Выберите задание' : 'История сессий'}</h1>
-        <p className={styles.intro}>{view === 'game' ? 'Работа или немного прокрастинации? Доверьте решение кубику.' : view === 'tasks' ? 'Выберите рабочую задачу. Оба исхода и их длительности известны заранее.' : 'Ваши решения, броски и время. Каждый исход — часть истории.'}</p>
-        {game.error && <div ref={errorRef} tabIndex={-1} className={styles.error} role="alert"><p>{game.error}</p><button className={styles.secondaryButton} disabled={game.busy} onClick={() => requestFeedback(game.retry)}>Повторить</button></div>}
+        <h1 ref={headingRef} tabIndex={-1}>{pageTitles[view]}</h1>
+        <p className={styles.intro}>{pageIntros[view]}</p>
+        {game.error && <div ref={errorRef} tabIndex={-1} className={styles.error} role="alert"><p>{game.error}</p><button className={styles.secondaryButton} disabled={game.busy} onClick={retryWithFeedback}>Повторить</button></div>}
         {game.loading && <p role="status">Загружаем локальные данные…</p>}
         {view === 'game' ? <>
           {active && <ActiveSession ref={activeRef} session={active} now={game.now} busy={game.busy} onCancel={game.cancel}/>}
@@ -73,13 +96,18 @@ export function App({ dependencies }: { dependencies: GameDependencies }) {
           <section aria-label="Выбранное задание" className={`${styles.task} ${styles.selected}`}><TaskDetails task={displayedTask}/></section>
           <div className={styles.taskChoice}><button className={styles.secondaryButton} disabled={game.blocked} onClick={() => navigate('tasks')}>Выбрать другое задание</button></div>
           <div className={styles.rollArea}>
-            <button className={styles.primaryButton} onClick={() => requestFeedback(() => game.roll(selected))} disabled={game.blocked}><span aria-hidden="true" className={styles.dieIcon}>20</span>Бросить d20</button>
+            <button className={styles.primaryButton} onClick={() => requestFeedback(() => game.roll(selected, selectedCharacter))} disabled={game.blocked}><span aria-hidden="true" className={styles.dieIcon}>20</span>Бросить d20</button>
             <p className={styles.muted}>{active ? 'Следующий бросок — после окончания или отмены сессии.' : game.busy ? 'Сохраняем состояние…' : 'Характеристика + d20 должны быть строго больше сложности.'}</p>
           </div>
         </> : view === 'tasks' ? <>
           <div className={styles.sectionHeading}><h2>Каталог заданий</h2><span className={styles.muted}>{taskPairs.length} заданий</span></div>
           {active && <p className={styles.muted}>Сменить задание можно после окончания или отмены текущей сессии.</p>}
           <TaskPicker tasks={taskPairs} selectedId={displayedTask.id} onSelect={chooseTask} disabled={game.blocked}/>
+          <div className={styles.taskChoice}><button className={styles.secondaryButton} onClick={() => navigate('game')}>Вернуться к игре</button></div>
+        </> : view === 'characters' ? <>
+          <div className={styles.sectionHeading}><h2>Персонажи</h2><span className={styles.muted}>{characters.length} персонажа</span></div>
+          {active && <p className={styles.muted}>Сменить персонажа можно после окончания или отмены текущей сессии.</p>}
+          <CharacterPicker characters={characters} selectedId={getCharacterPresetId(displayedCharacter)} onSelect={chooseCharacter} disabled={game.blocked}/>
           <div className={styles.taskChoice}><button className={styles.secondaryButton} onClick={() => navigate('game')}>Вернуться к игре</button></div>
         </> : game.state ? <HistoryList history={game.state.history} onChooseTask={() => navigate('tasks')}/> : !game.loading && <p>История пока недоступна. Повторите загрузку данных.</p>}
       </div>

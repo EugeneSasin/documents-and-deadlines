@@ -32,6 +32,8 @@
 .attributes dt { font-size: .875rem; color: #526277; }
 .attributes dd { font-size: 1.8rem; font-weight: 700; margin: .25rem 0 0; }
 .characterNote { margin: 1.5rem 0 0; font-size: .875rem; line-height: 1.7; color: #526277; }
+.characterSwitch { grid-column: 1 / -1; margin-top: 1rem; width: 100%; }
+.characterOption .attributes { margin-top: 1rem; }
 .sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
 .taskPicker { border: 0; margin: 0; padding: 0; min-width: 0; }
 .taskGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -71,6 +73,6 @@
 .footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid #d8e0eb; padding: 1.5rem 0; color: #526277; font-size: .875rem; line-height: 1.6; }
 .footer p { max-width: 42rem; margin: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-@media (max-width: 1000px) { .layout { grid-template-columns: 12rem minmax(0,1fr); gap: 1.5rem; } .taskGrid { grid-template-columns: 1fr; } .rollArea { flex-wrap: wrap; gap: .85rem; } }
+@media (max-width: 1000px) { .character h2 { font-size: 1.25rem; } .layout { grid-template-columns: 12rem minmax(0,1fr); gap: 1.5rem; } .taskGrid { grid-template-columns: 1fr; } .rollArea { flex-wrap: wrap; gap: .85rem; } }
 @media (max-width: 700px) { .page { width: min(100% - 2rem, 42rem); } .header { flex-wrap: wrap; gap: 1rem; } .brandTitle { font-size: .8rem; } .layout { grid-template-columns: minmax(0,1fr); padding: 1.5rem 0; gap: 1.75rem; } .character { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .3rem 1rem; padding: 1.1rem; } .character h2 { font-size: 1.2rem; } .coffee, .characterNote { display: none; } .character .eyebrow { grid-column: 1; margin: 0; } .character h2, .character > .muted { grid-column: 1; margin: 0; } .attributes { grid-column: 2; grid-row: 1 / 4; gap: .5rem; } .attributes > div { padding: .5rem; } .attributes dt { font-size: .875rem; } .attributes dd { font-size: 1.4rem; } .active { padding: 1.1rem; } }
 @media (max-width: 400px) { .brandTitle { display: none; } .character { grid-template-columns: 1fr; } .attributes { grid-column: 1; grid-row: auto; margin-top: .75rem; } .rollArea .primaryButton { width: 100%; } .sectionHeading { flex-wrap: wrap; gap: .4rem; } }

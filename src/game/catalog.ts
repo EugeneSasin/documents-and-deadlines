@@ -4,6 +4,19 @@ export const character: Readonly<Character> = Object.freeze({
   name: 'Страж кофемашины', race: 'Человек', will: 10, attention: 10,
 });
 
+export const characters: readonly Readonly<Character & { id: string }>[] = Object.freeze([
+  Object.freeze({ ...character, id: 'office-guardian' }),
+  Object.freeze({ id: 'elf-designer', name: 'девочка-дизайнер', race: 'Эльфийка', will: 8, attention: 12 }),
+  Object.freeze({ id: 'gnome-eytyshnik', name: 'Эйтышник', race: 'Гном', will: 12, attention: 8 }),
+  Object.freeze({ id: 'po-jelly-cube', name: '', race: 'по-Желейный куб', will: 5, attention: 5 }),
+]);
+
+export function getCharacterPresetId(snapshot: Character): string | undefined {
+  return characters.find((preset) => (snapshot.id === undefined || preset.id === snapshot.id)
+    && preset.name === snapshot.name && preset.race === snapshot.race
+    && preset.will === snapshot.will && preset.attention === snapshot.attention)?.id;
+}
+
 export const taskPairs: readonly Readonly<TaskPair>[] = Object.freeze([
   Object.freeze({
     id: 'finish-small-task', workAction: 'Закрыть мелкую задачу, которую давно откладываешь',

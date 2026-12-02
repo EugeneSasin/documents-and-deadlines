@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { SessionState, SessionStore } from '../data/sessionRepository';
-import { resolveCheck, type TaskPair } from '../domain/game';
+import { resolveCheck, type Character, type TaskPair } from '../domain/game';
 import type { PreparedSession } from '../domain/session';
-import { character } from '../game/catalog';
 
 export interface GameDependencies {
   repository: SessionStore;
@@ -72,26 +71,31 @@ export function useGameSession(dependencies: GameDependencies) {
   }, [readTime, synchronize]);
 
   const state: SessionState | null = observed?.state ?? null;
+  const active = state?.active;
   const pendingError = pending.current && !busy
-    ? 'Не удалось сохранить бросок. Повторите сохранение: результат кубика останется прежним.'
+    ? active && active.id !== pending.current.id
+      ? 'Есть другая активная сессия. После её окончания или отмены повторите сохранение исходного броска.'
+      : 'Не удалось сохранить бросок. Повторите сохранение: результат кубика останется прежним.'
     : null;
   const error = operationError?.message ?? observed?.error ?? pendingError;
-  const active = state?.active;
+  const canReconcile = !observed?.error && (!operationError || operationError.kind === 'start');
   useEffect(() => {
-    if (active && now >= active.endsAt && !busy && !error) void synchronize();
-  }, [active, now, busy, error, synchronize]);
+    if (active && now >= active.endsAt && !busy && canReconcile) void synchronize();
+  }, [active, now, busy, canReconcile, synchronize]);
 
   const loading = !observed;
   const blocked = loading || busy || !!error || !!active || !!pending.current;
 
-  function persistAttempt() {
+  function persistAttempt(retrying = false) {
     const attempt = pending.current;
     if (!attempt) return;
+    let ownSessionSaved = false;
     void execute({ kind: 'start', message: 'Не удалось сохранить бросок. Таймер не запущен. Повтор сохранит тот же результат.' },
-      () => repository.startSession(attempt, readTime()), () => { pending.current = null; });
+      async () => { ownSessionSaved = (await repository.startSession(attempt, readTime())).id === attempt.id; },
+      () => { if (!retrying || ownSessionSaved) pending.current = null; });
   }
 
-  function roll(task: TaskPair) {
+  function roll(task: TaskPair, character: Character) {
     if (blocked || busyRef.current) return;
     const die = dependencies.rollD20();
     pending.current = {
@@ -109,12 +113,12 @@ export function useGameSession(dependencies: GameDependencies) {
 
   function retry() {
     if (busyRef.current) return;
-    if (pending.current) persistAttempt();
+    if (pending.current) persistAttempt(true);
     else if (operationError?.kind === 'cancel' && operationError.id) {
       const id = operationError.id;
       void execute(operationError, () => repository.cancelSession(id, readTime()));
     } else void synchronize();
   }
 
-  return { state, loading, busy, error, blocked, now, roll, cancel, retry };
+  return { state, loading, busy, error, blocked, now, roll, cancel, retry, hasPendingRoll: !!pending.current };
 }

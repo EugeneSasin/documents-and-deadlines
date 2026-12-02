@@ -234,6 +234,12 @@ test('a session from the removed catalogue retains its original action, check an
   await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeDisabled();
   await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Разобрать входящие письма');
   await expect(page.getByRole('button', { name: 'Выбрать другое задание' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Сменить персонажа' })).toBeDisabled();
+  await page.goto('./#/characters');
+  const characterChoices = page.getByRole('button', { name: /^Выбрать персонажа:/ });
+  await expect(characterChoices).toHaveCount(4);
+  for (const choice of await characterChoices.all()) await expect(choice).toBeDisabled();
+  await expect(page.getByRole('article', { name: 'Страж кофемашины — Человек' })).toContainText('Выбрано');
   await page.goto('./#/tasks');
   const choices = page.getByRole('button', { name: /^Выбрать задание:/ });
   await expect(choices).toHaveCount(10);

@@ -2,6 +2,7 @@ export type Attribute = 'will' | 'attention';
 export type Outcome = 'work' | 'procrastination';
 
 export interface Character {
+  id?: string;
   name: string;
   race: string;
   will: number;

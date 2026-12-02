@@ -10,9 +10,9 @@ context: |
   Application: React, TypeScript, Vite, CSS Modules, IndexedDB with Dexie.js.
   Publish only the verified Vite dist/ build; never publish the entire repository.
   Local data only, no accounts or cloud synchronization. JSON export/import is deferred until the end.
-  Character: human Страж кофемашины, will 10 and attention 10.
+  Characters (profession/race, will/attention): Страж кофемашины/Человек 10/10; девочка-дизайнер/Эльфийка 8/12; Эйтышник/Гном 12/8; no profession/по-Желейный куб 5/5. Preserve this spelling and case.
   Catalogue: ten office task pairs from docs/office-task-balance.md, five will and five attention.
-  UI: home shows the selected pair, #/tasks opens the catalogue, #/history opens history; selection preference uses localStorage.
+  UI: home shows the selected pair; #/tasks, #/characters and #/history are separate pages. Task and character preferences use localStorage; active snapshots override preferences. No character switching during an active or pending session.
   Will helps start an unpleasant task; attention helps perform a task requiring concentration.
   A task assigns will or attention; d20 plus the raw attribute must be strictly greater than difficulty.
   Automatic persistent timers, cancellation without penalty, one active session, local session history.

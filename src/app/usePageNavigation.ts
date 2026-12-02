@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
-export type PageView = 'game' | 'tasks' | 'history';
+export type PageView = 'game' | 'tasks' | 'characters' | 'history';
 
 function readPage(): PageView {
   if (window.location.hash === '#/tasks') return 'tasks';
+  if (window.location.hash === '#/characters') return 'characters';
   if (window.location.hash === '#/history') return 'history';
   return 'game';
 }
