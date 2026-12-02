@@ -26,7 +26,9 @@
 .character { background: white; border: 1px solid #dce3ed; border-radius: 1rem; padding: 1.5rem; }
 .character h2 { font-size: 1.5rem; letter-spacing: -.03em; }
 .character > .muted { margin: .5rem 0 1.5rem; }
-.coffee { width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: #edf2ff; color: #174bd1; border-radius: 1rem; margin-bottom: 1.5rem; }
+.portraitFrame { position: relative; overflow: hidden; aspect-ratio: 1199 / 1312; width: 100%; border-radius: .75rem; background: #f5f0ec; margin-bottom: 1.25rem; }
+.portraitImage { position: absolute; display: block; width: 200%; height: 200%; max-width: none; }
+.characterOption .portraitFrame { max-width: 18rem; margin: 0 auto 1.25rem; }
 .attributes { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0; }
 .attributes > div { background: #f5f8fc; border-radius: .6rem; padding: .85rem .65rem; }
 .attributes dt { font-size: .875rem; color: #526277; }
@@ -74,5 +76,24 @@
 .footer p { max-width: 42rem; margin: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (max-width: 1000px) { .character h2 { font-size: 1.25rem; } .layout { grid-template-columns: 12rem minmax(0,1fr); gap: 1.5rem; } .taskGrid { grid-template-columns: 1fr; } .rollArea { flex-wrap: wrap; gap: .85rem; } }
-@media (max-width: 700px) { .page { width: min(100% - 2rem, 42rem); } .header { flex-wrap: wrap; gap: 1rem; } .brandTitle { font-size: .8rem; } .layout { grid-template-columns: minmax(0,1fr); padding: 1.5rem 0; gap: 1.75rem; } .character { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .3rem 1rem; padding: 1.1rem; } .character h2 { font-size: 1.2rem; } .coffee, .characterNote { display: none; } .character .eyebrow { grid-column: 1; margin: 0; } .character h2, .character > .muted { grid-column: 1; margin: 0; } .attributes { grid-column: 2; grid-row: 1 / 4; gap: .5rem; } .attributes > div { padding: .5rem; } .attributes dt { font-size: .875rem; } .attributes dd { font-size: 1.4rem; } .active { padding: 1.1rem; } }
-@media (max-width: 400px) { .brandTitle { display: none; } .character { grid-template-columns: 1fr; } .attributes { grid-column: 1; grid-row: auto; margin-top: .75rem; } .rollArea .primaryButton { width: 100%; } .sectionHeading { flex-wrap: wrap; gap: .4rem; } }
+@media (max-width: 700px) {
+  .page { width: min(100% - 2rem, 42rem); }
+  .header { flex-wrap: wrap; gap: 1rem; }
+  .brandTitle { font-size: .8rem; }
+  .layout { grid-template-columns: minmax(0,1fr); padding: 1.5rem 0; gap: 1.75rem; }
+  .character { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); gap: .3rem 1rem; padding: 1.1rem; }
+  .character .portraitFrame { grid-column: 1; grid-row: 1 / 4; margin: 0; align-self: start; }
+  .character h2 { font-size: 1.2rem; }
+  .characterNote { display: none; }
+  .character .eyebrow { grid-column: 2; margin: 0; }
+  .character h2, .character > .muted { grid-column: 2; margin: 0; }
+  .character:not(:has(.portraitFrame)) { grid-template-columns: minmax(0,1fr); }
+  .character:not(:has(.portraitFrame)) > :is(.eyebrow, h2, .muted) { grid-column: 1; }
+  .attributes { gap: .5rem; }
+  .character .attributes { grid-column: 1 / -1; margin-top: .75rem; }
+  .attributes > div { padding: .5rem; }
+  .attributes dt { font-size: .875rem; }
+  .attributes dd { font-size: 1.4rem; }
+  .active { padding: 1.1rem; }
+}
+@media (max-width: 400px) { .brandTitle { display: none; } .rollArea .primaryButton { width: 100%; } .sectionHeading { flex-wrap: wrap; gap: .4rem; } }

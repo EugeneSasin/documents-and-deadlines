@@ -52,12 +52,22 @@ for (const width of [320, 800, 1280]) {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Выберите персонажа' })).toBeFocused();
     await expect(page.getByRole('button', { name: /^Выбрать персонажа:/ })).toHaveCount(4);
+    for (const card of await page.getByRole('article').all()) {
+      const artwork = card.locator('img');
+      await expect(artwork).toBeVisible();
+      await expect(artwork).toHaveJSProperty('complete', true);
+      expect(await artwork.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `.tools/qa/characters-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Выбрать персонажа: по-Желейный куб', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Один бросок. Один следующий шаг.' })).toBeFocused();
     await expect(page.getByRole('complementary', { name: 'Персонаж' })).toContainText('по-Желейный куб');
+    const portrait = page.getByRole('complementary', { name: 'Персонаж' }).locator('img');
+    await expect(portrait).toBeVisible();
+    await expect(portrait).toHaveJSProperty('complete', true);
+    expect(await portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `.tools/qa/cube-${width}.png`, fullPage: true });
   });
