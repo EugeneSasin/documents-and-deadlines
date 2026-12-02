@@ -35,7 +35,8 @@
 .sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
 .taskPicker { border: 0; margin: 0; padding: 0; min-width: 0; }
 .taskGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.task { display: block; min-width: 0; padding: 1.25rem; border: 2px solid #dce3ed; border-radius: .9rem; background: white; cursor: pointer; }
+.task { display: block; min-width: 0; padding: 1.25rem; border: 2px solid #dce3ed; border-radius: .9rem; background: white; }
+.taskChoice { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
 .selected { border-color: #174bd1; }
 .taskHeading { display: flex; align-items: baseline; gap: .65rem; }
 .taskHeading input { margin: 0; accent-color: #174bd1; flex: 0 0 auto; }

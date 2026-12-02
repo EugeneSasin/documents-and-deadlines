@@ -7,6 +7,17 @@ async function openGame(page: Page, die = 11) {
   await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeEnabled();
 }
 
+async function openCatalogue(page: Page) {
+  await page.getByRole('button', { name: 'Выбрать другое задание' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Выберите задание' })).toBeVisible();
+}
+
+async function chooseTask(page: Page, name: string) {
+  await openCatalogue(page);
+  await page.getByRole('button', { name: `Выбрать задание: ${name}`, exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeEnabled();
+}
+
 test('work starts automatically, survives reload and can be cancelled into history', async ({ page }) => {
   await page.clock.install();
   await openGame(page);
@@ -51,7 +62,7 @@ test('equality selects the three-minute alternative and expiry creates no duplic
 test('the will pair chooses five-minute procrastination and reopens as completed after deadline', async ({ page }) => {
   await page.clock.install();
   await openGame(page, 1);
-  await page.getByRole('radio', { name: 'Ответить на неприятное письмо или сообщение в чате' }).check();
+  await chooseTask(page, 'Ответить на неприятное письмо или сообщение в чате');
   await page.getByRole('button', { name: 'Бросить d20' }).click();
   await expect(page.getByRole('timer')).toHaveText('05:00');
   await expect(page.getByRole('region', { name: 'Текущая сессия' })).toContainText('Воля 10');
@@ -89,17 +100,26 @@ for (const width of [320, 800, 1280]) {
     page.on('requestfailed', (request) => failedRequests.push(request.url()));
     page.on('response', (response) => { if (response.status() >= 400) failedRequests.push(response.url()); });
     await openGame(page);
-    await expect(page.getByRole('radio')).toHaveCount(10);
+    await expect(page.getByRole('region', { name: 'Выбранное задание' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^Выбрать задание:/ })).toHaveCount(0);
+    await page.screenshot({ path: `.tools/qa/home-${width}.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Выбрать другое задание' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Выберите задание' })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^Выбрать задание:/ })).toHaveCount(10);
     await expect(page.getByText('10 заданий', { exact: true })).toBeVisible();
     await expect(page.getByText('Сложность 20', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('radio', { name: 'Разобрать входящие письма' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Бросить d20' })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `.tools/qa/catalog-${width}.png`, fullPage: true });
-    const first = page.getByRole('radio', { name: 'Закрыть мелкую задачу, которую давно откладываешь' });
+    const first = page.getByRole('button', { name: 'Выбрать задание: Закрыть мелкую задачу, которую давно откладываешь' });
     await first.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('radio', { name: 'Ответить на неприятное письмо или сообщение в чате' })).toBeChecked();
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Выбрать задание: Ответить на неприятное письмо или сообщение в чате' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Ответить на неприятное письмо или сообщение в чате');
+    await expect(page.getByRole('heading', { level: 1, name: 'Один бросок. Один следующий шаг.' })).toBeFocused();
+    await page.getByRole('button', { name: 'Бросить d20' }).focus();
     await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeFocused();
     const outline = await page.getByRole('button', { name: 'Бросить d20' }).evaluate((node) => getComputedStyle(node).outlineStyle);
     expect(outline).not.toBe('none');
@@ -173,7 +193,7 @@ for (const [name, duration, attribute] of [
   test(`selected task ${name} starts a ${duration} work timer`, async ({ page }) => {
     await page.clock.install();
     await openGame(page, 20);
-    await page.getByRole('radio', { name }).check();
+    await chooseTask(page, name!);
     await page.getByRole('button', { name: 'Бросить d20' }).click();
     const active = page.getByRole('region', { name: 'Текущая сессия' });
     await expect(active.getByRole('heading', { name })).toBeVisible();
@@ -212,7 +232,16 @@ test('a session from the removed catalogue retains its original action, check an
   await expect(active).toContainText('Внимание 10');
   await expect(active.getByRole('timer')).toHaveText('08:00');
   await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeDisabled();
-  await expect(page.getByRole('radio', { name: 'Разобрать входящие письма' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Разобрать входящие письма');
+  await expect(page.getByRole('button', { name: 'Выбрать другое задание' })).toBeDisabled();
+  await page.goto('./#/tasks');
+  const choices = page.getByRole('button', { name: /^Выбрать задание:/ });
+  await expect(choices).toHaveCount(10);
+  await expect(page.getByText('Выбрано', { exact: true })).toHaveCount(0);
+  for (const choice of await choices.all()) await expect(choice).toBeDisabled();
+  await page.clock.fastForward(60_000);
+  await page.getByRole('button', { name: 'Вернуться к игре' }).click();
+  await expect(page.getByRole('timer')).toHaveText('07:00');
   await page.getByRole('button', { name: 'Отменить сессию' }).click();
   await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeEnabled();
   await page.getByRole('button', { name: 'Бросить d20' }).click();
@@ -226,6 +255,39 @@ test('a session from the removed catalogue retains its original action, check an
   await page.reload();
   await page.getByRole('button', { name: 'История' }).click();
   await expect(page.getByRole('article')).toHaveCount(2);
+});
+
+test('task page supports browser navigation, direct refresh and a remembered selection', async ({ page }) => {
+  await openGame(page);
+  await chooseTask(page, 'Подготовить раздел в отчете');
+  await expect(page).toHaveURL(/#\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/tasks$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Выберите задание' })).toBeFocused();
+  await page.goForward();
+  await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Подготовить раздел в отчете');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Бросить d20' })).toBeEnabled();
+  await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Подготовить раздел в отчете');
+  await page.goto('./#/tasks');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Выбрать задание:/ })).toHaveCount(10);
+  await page.getByRole('button', { name: 'Вернуться к игре' }).click();
+  await expect(page.getByRole('region', { name: 'Выбранное задание' })).toContainText('Подготовить раздел в отчете');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+});
+
+test('the catalogue marks the actual active task started by another tab', async ({ page, context }) => {
+  await openGame(page, 20);
+  const other = await context.newPage();
+  await openGame(other);
+  await chooseTask(page, 'Подготовить раздел в отчете');
+  await page.getByRole('button', { name: 'Бросить d20' }).click();
+  await expect(other.getByRole('timer')).toBeVisible();
+  await other.goto('./#/tasks');
+  const last = other.getByRole('article', { name: 'Подготовить раздел в отчете' });
+  await expect(last.getByText('Выбрано', { exact: true })).toBeVisible();
+  await expect(other.getByText('Выбрано', { exact: true })).toHaveCount(1);
 });
 
 test('a full browser restart preserves the active session and its original roll', async ({}, testInfo) => {
