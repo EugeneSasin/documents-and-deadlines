@@ -100,6 +100,9 @@ for (const width of [320, 800, 1280]) {
     page.on('requestfailed', (request) => failedRequests.push(request.url()));
     page.on('response', (response) => { if (response.status() >= 400) failedRequests.push(response.url()); });
     await openGame(page);
+    const portrait = page.getByRole('complementary', { name: 'Персонаж' }).locator('img');
+    await expect(portrait).toHaveJSProperty('complete', true, { timeout: 15_000 });
+    await expect(portrait).toHaveJSProperty('naturalWidth', 1199);
     await expect(page.getByRole('region', { name: 'Выбранное задание' })).toHaveCount(1);
     await expect(page.getByRole('button', { name: /^Выбрать задание:/ })).toHaveCount(0);
     await page.screenshot({ path: `.tools/qa/home-${width}.png`, fullPage: true });
@@ -127,6 +130,10 @@ for (const width of [320, 800, 1280]) {
     await expect(page.getByRole('timer')).toBeVisible();
     await expect(page.getByRole('timer')).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Текущая сессия' })).toBeFocused();
+    // Let the new sheet finish before cancellation changes the image source.
+    await expect(portrait).toHaveAttribute('src', /office-fantasy-work-sheet-/);
+    await expect(portrait).toHaveJSProperty('complete', true, { timeout: 15_000 });
+    await expect(portrait).toHaveJSProperty('naturalWidth', 1199);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `.tools/qa/game-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Отменить сессию' }).focus();

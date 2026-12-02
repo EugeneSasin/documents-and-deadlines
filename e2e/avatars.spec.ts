@@ -10,7 +10,8 @@ const actors = [
 async function expectLoaded(art: Locator, outcome: 'idle' | 'work' | 'procrastination') {
   const file = outcome === 'idle' ? /office-fantasy-sheet-[^/]+\.png$/ : new RegExp(`office-fantasy-${outcome}-sheet-[^/]+\\.png$`);
   await expect(art).toHaveAttribute('src', file);
-  await expect(art).toHaveJSProperty('complete', true);
+  // The full-resolution sheet can take longer on a cold public CDN connection.
+  await expect(art).toHaveJSProperty('complete', true, { timeout: 15_000 });
   expect(await art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1199);
   expect(await art.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(1312);
 }
