@@ -76,4 +76,4 @@ $openspecCli = '.\.tools\openspec\openspec.exe'
 
 Завершённые циклы: [bootstrap-github-pages](openspec/changes/archive/2026-11-30-bootstrap-github-pages/proposal.md) и [first-playable-session](openspec/changes/archive/2026-12-01-first-playable-session/proposal.md). [Результаты проверки игровой версии](openspec/changes/archive/2026-12-01-first-playable-session/verification.md) сохранены в архиве. Актуальные требования находятся в `openspec/specs/`, общий контекст — в `openspec/config.yaml`.
 
-Согласованный каталог завершён и архивирован: [office-task-catalog](openspec/changes/archive/2026-12-02-office-task-catalog/proposal.md). Текущее изменение интерфейса — [task-selection-page](openspec/changes/task-selection-page/proposal.md).
+Согласованный каталог завершён и архивирован: [office-task-catalog](openspec/changes/archive/2026-12-02-office-task-catalog/proposal.md). Отдельная страница выбора также завершена и архивирована: [task-selection-page](openspec/changes/archive/2026-12-02-task-selection-page/proposal.md).
