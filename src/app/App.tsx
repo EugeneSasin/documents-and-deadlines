@@ -82,7 +82,7 @@ export function App({ dependencies }: { dependencies: GameDependencies }) {
       </nav>
     </header>
     <main className={styles.layout}>
-      <CharacterCard character={displayedCharacter} disabled={game.blocked} onChoose={view === 'characters' ? undefined : () => navigate('characters')}/>
+      <CharacterCard character={displayedCharacter} pose={active?.check.outcome ?? 'idle'} disabled={game.blocked} onChoose={view === 'characters' ? undefined : () => navigate('characters')}/>
       <div className={styles.content}>
         <p className={styles.eyebrow}>Documents &amp; Deadlines</p>
         <h1 ref={headingRef} tabIndex={-1}>{pageTitles[view]}</h1>

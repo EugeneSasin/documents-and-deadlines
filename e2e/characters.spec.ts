@@ -101,6 +101,7 @@ test('an active character from another tab overrides this tabs preferred cube', 
   await page.getByRole('button', { name: 'Бросить d20' }).click();
   await expect(other.getByRole('timer')).toBeVisible();
   await expect(other.getByRole('complementary', { name: 'Персонаж' })).toContainText('девочка-дизайнер');
+  await expect(other.getByRole('complementary', { name: 'Персонаж' }).locator('img')).toHaveAttribute('src', /office-fantasy-work-sheet-/);
   await other.goto('./#/characters');
   const choices = other.getByRole('button', { name: /^Выбрать персонажа:/ });
   await expect(choices).toHaveCount(4);
