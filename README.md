@@ -94,3 +94,5 @@ $openspecCli = '.\.tools\openspec\openspec.exe'
 Согласованный каталог завершён и архивирован: [office-task-catalog](openspec/changes/archive/2026-12-02-office-task-catalog/proposal.md). Отдельная страница выбора также завершена и архивирована: [task-selection-page](openspec/changes/archive/2026-12-02-task-selection-page/proposal.md).
 
 Персонажи и отдельная страница выбора завершены и архивированы: [character-selection](openspec/changes/archive/2026-12-02-character-selection/proposal.md).
+
+Утверждённые иллюстрации персонажей подключены, проверены и архивированы: [character-artwork](openspec/changes/archive/2026-12-02-character-artwork/proposal.md).
