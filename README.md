@@ -99,3 +99,5 @@ $openspecCli = '.\.tools\openspec\openspec.exe'
 Персонажи и отдельная страница выбора завершены и архивированы: [character-selection](openspec/changes/archive/2026-12-02-character-selection/proposal.md).
 
 Утверждённые иллюстрации персонажей подключены, проверены и архивированы: [character-artwork](openspec/changes/archive/2026-12-02-character-artwork/proposal.md).
+
+Смена поз аватаров по исходу сессии принята и архивирована: [character-outcome-avatars](openspec/changes/archive/2026-12-04-character-outcome-avatars/proposal.md). Рисованный d20 и анимация раскрытия результата также приняты и архивированы: [drawn-d20-roll](openspec/changes/archive/2026-12-04-drawn-d20-roll/proposal.md). Основная спецификация учитывает idle во время локальной анимации и смену позы после раскрытия результата.
